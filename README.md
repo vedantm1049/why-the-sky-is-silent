@@ -15,9 +15,9 @@ I read Liu Cixin's Three-Body books, and two things stayed with me: how big and 
 1. **Space is bigger than it feels.** Zoom from Earth to the Andromeda galaxy at true scale.
 2. **We are very slow.** Compare travel times, from a cheetah to the fastest spacecraft ever built.
 3. **One hello takes years.** Time a message to a star and back at the speed of light.
-4. **So why is the sky silent?** The Fermi paradox and five leading answers.
-5. **The dark forest: why hiding wins.** Play the idea as a two-player game.
-6. **Small dark forests on Earth.** Everyday situations that follow the same logic.
+4. **So why is the sky silent?** The Fermi paradox and the three kinds of answer.
+5. **Would you send the first message?** Pick your move before you see theirs, and find out why hiding wins.
+6. **Small dark forests on Earth.** Everyday situations that follow the same logic, and how to light them up.
 
 ## How it is built
 
