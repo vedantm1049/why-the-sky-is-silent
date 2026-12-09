@@ -147,13 +147,11 @@ label.l{display:block;font-size:14px;color:var(--mute);margin:16px 0 8px}
 <section id="silence" class="band">
   <h2>4. So why is the sky silent?</h2>
   <p class="sub">The Milky Way has 100 to 400 billion stars and at least one planet per star, yet after more than 60 years of listening we have heard nothing confirmed.</p>
-  <p class="sm mute" style="margin:18px 0 0">Five answers, ranked by how well each explains total silence:</p>
+  <p class="sm mute" style="margin:18px 0 0">Every answer falls into one of three groups:</p>
   <div class="rank">
-    <div class="rk"><span class="n">1</span><div><b>We are rare.</b> <span class="x">Life or intelligence may be so unlikely that we are alone.</span></div></div>
-    <div class="rk"><span class="n">2</span><div><b>Civilizations die young.</b> <span class="x">They fade or destroy themselves before they spread.</span></div></div>
-    <div class="rk df"><span class="n">3</span><div><b>They hide on purpose: the dark forest.</b> <span class="x">Silence that enforces itself. See below.</span></div></div>
-    <div class="rk"><span class="n">4</span><div><b>We have barely looked.</b> <span class="x">Our search so far is like checking a large hot tub for fish in all of Earth's oceans.</span></div></div>
-    <div class="rk"><span class="n">5</span><div><b>We cannot recognise them.</b> <span class="x">They may signal in ways we cannot detect.</span></div></div>
+    <div class="rk"><span class="n">1</span><div><b>No one is there.</b> <span class="x">We are rare, or civilizations die young.</span></div></div>
+    <div class="rk"><span class="n">2</span><div><b>They are there and we missed them.</b> <span class="x">We have barely looked, or we cannot recognise them.</span></div></div>
+    <div class="rk df"><span class="n">3</span><div><b>They are there and choose silence.</b> <span class="x">The dark forest. See below.</span></div></div>
   </div>
 </section>
 
@@ -169,39 +167,47 @@ label.l{display:block;font-size:14px;color:var(--mute);margin:16px 0 8px}
 .mx button.on{outline:2px solid var(--lt);outline-offset:1px}
 .rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
 .rules div{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel)}.rules b{display:block;margin-bottom:4px}
+.oc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.oc>div{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel)}
+.oc .hd{font-size:14px;color:var(--mute)}.oc .s{display:flex;gap:18px;margin:6px 0}.oc .s b{font-family:"Space Grotesk",sans-serif;font-weight:500;font-size:30px;line-height:1.1}.oc .s small{display:block;font-size:12.5px;color:var(--mute)}
+.oc p{margin:0;font-size:14.5px}
+.mx tr.on th{color:var(--lt)}.mx tr.on td span.cell{outline:2px solid var(--lt);outline-offset:1px}
+.mx td span.cell{display:block;min-height:44px;line-height:44px;text-align:center;border-radius:8px;border:1px solid var(--line);background:rgba(8,12,28,.8);white-space:nowrap}
+.final{margin:20px 0 0;padding:14px 16px;border-left:3px solid var(--rose);background:var(--panel);border-radius:0 12px 12px 0;font-family:"Space Grotesk",sans-serif;font-size:clamp(19px,2.4vw,23px);line-height:1.35;max-width:40em}
+@media(max-width:760px){.oc{grid-template-columns:minmax(0,1fr)}}
 .take{margin:16px 0 0;padding-left:1.1em;font-size:17px}.take li{margin:.35em 0}
 .ifs{margin:16px 0 0;padding:0;list-style:none;color:var(--mute);font-size:15px}.ifs li{margin:.35em 0}.ifs b{color:var(--ink);font-weight:600}
 @media(max-width:860px){.rules{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section id="game" class="band">
-  <h2>5. The dark forest: why hiding wins</h2>
-  <p class="sub">Two civilizations each suspect the other exists but not where it is, so pick a move for each.</p>
-  <div class="two">
-    <div>
-      <div class="side a"><span class="l">Civilization A</span><div class="chips" id="ga"></div></div>
-      <div class="side b"><span class="l">Civilization B</span><div class="chips" id="gb"></div></div>
-      <p class="sm mute">Reaching out reveals where you are. Striking first means staying silent and destroying anyone who reveals themselves.</p>
-    </div>
-    <div class="panel out" aria-live="polite">
-      <div class="sc"><div><span class="mute sm">A scores</span><b id="sa"></b></div><div><span class="mute sm">B scores</span><b id="sbx"></b></div></div>
-      <p id="gs" style="margin:0"></p>
-      <table class="mx"><thead><tr><th></th><th>B silent</th><th>B reaches out</th><th>B strikes</th></tr></thead><tbody id="gx"></tbody></table>
-      <p class="sm mute" style="margin:8px 0 0">−10 destroyed, −5 exposed, 0 nothing, +1 learn where they are, +2 remove a potential threat for good, +3 real friendship.</p>
+  <h2>5. Would you send the first message?</h2>
+  <p class="sub">Another civilization may be out there, but neither of you knows where the other is, so pick your move before you see theirs.</p>
+  <div style="margin-top:18px"><span class="l mute sm" style="display:block;margin-bottom:8px">Your move</span><div class="chips" id="ga"></div></div>
+  <p class="sm mute" style="margin:10px 0 0">Reaching out reveals where you are. Striking first means staying silent and destroying anyone who reveals themselves.</p>
+  <div id="rev" hidden>
+    <p class="sm mute" style="margin:22px 0 8px">What would have happened against each of their moves:</p>
+    <div class="oc" id="oc" aria-live="polite"></div>
+    <p class="sm mute" style="margin:8px 0 0">−10 destroyed, −5 exposed, 0 nothing, +1 learn where they are, +2 remove a potential threat for good, +3 real friendship.</p>
+    <button class="chip" id="showt" style="margin-top:14px">Show the full table</button>
+    <div class="panel out" id="tbl" hidden style="margin-top:14px;max-width:640px">
+      <table class="mx"><thead><tr><th></th><th>They stay silent</th><th>They reach out</th><th>They strike</th></tr></thead><tbody id="gx"></tbody></table>
+      <p class="sm mute" style="margin:8px 0 0">Each cell shows your score, then theirs.</p>
     </div>
   </div>
   <div class="rules">
     <div><b>Chain of suspicion</b>You cannot know if they are friendly, they cannot know what you think of them, and years between messages mean no one can check.</div>
     <div><b>Technological explosion</b>A weak neighbour can leap ahead before your message arrives: humans went from first flight (1903) to the Moon (1969) in 66 years.</div>
   </div>
+  <ul class="ifs">
+    <li><b>Faster talk</b> would break the firewall, but physics rules out faster-than-light messages as far as we know.</li>
+    <li><b>Cheap seeing</b> is already here, as telescopes read the air of some distant planets, but it shows that life exists, not what it intends.</li>
+  </ul>
   <ul class="take">
     <li>Reaching out wins only if both sides do.</li>
     <li>Striking first never does worse than hiding, and sometimes does better.</li>
     <li>So everyone stays quiet, and a galaxy full of life looks empty.</li>
   </ul>
-  <ul class="ifs">
-    <li><b>Faster talk</b> would break the firewall, but physics rules out faster-than-light messages as far as we know.</li>
-    <li><b>Cheap seeing</b> is already here, as telescopes read the air of some distant planets, but it shows that life exists, not what it intends.</li>
-  </ul>
+  <p class="final">Reaching out only pays if you are over 71% sure they are friendly, and you can never check.</p>
 </section>
 
 <style>
@@ -216,12 +222,11 @@ label.l{display:block;font-size:14px;color:var(--mute);margin:16px 0 8px}
   <h2>6. Small dark forests on Earth</h2>
   <p class="sub">Where choices are rare, stakes are high, both sides hide something and feedback is slow, people stay quiet or strike first.</p>
   <div class="ef">
-    <div class="ec"><span class="n">1</span><div><b>Insurance</b><span class="d">Buyer hides risk history. Insurer hides how it handles claims. Truth arrives years later.</span></div><div class="fx"><small>Lights it up</small>A public ledger of real claim outcomes, and plain answers on what will be paid, backed in writing.</div></div>
-    <div class="ec"><span class="n">2</span><div><b>Buying a small business</b><span class="d">Seller hides weak spots. Buyer hides the top price. Truth arrives one to three years after closing.</span></div><div class="fx"><small>Lights it up</small>Sales verified from bank and till data, and part of the price paid later only if results hold.</div></div>
+    <div class="ec"><span class="n">1</span><div><b>Buying a small business</b><span class="d">Seller hides weak spots. Buyer hides the top price. Truth arrives one to three years after closing.</span></div><div class="fx"><small>Lights it up</small>Sales verified from bank and till data, and part of the price paid later only if results hold.</div></div>
+    <div class="ec"><span class="n">2</span><div><b>Hiring a senior person</b><span class="d">Candidate hides weaknesses. Company hides the real culture. Truth arrives six to twelve months in.</span></div><div class="fx"><small>Lights it up</small>A short paid trial project, references checked both ways, and published pay bands.</div></div>
     <div class="ec"><span class="n">3</span><div><b>Buying a home</b><span class="d">Seller hides defects. Buyer hides the top price. Problems show months after moving in.</span></div><div class="fx"><small>Lights it up</small>An inspection shared before offers, public past sale prices, and part of the payment held back.</div></div>
-    <div class="ec"><span class="n">4</span><div><b>Hiring a senior person</b><span class="d">Candidate hides weaknesses. Company hides the real culture. Truth arrives six to twelve months in.</span></div><div class="fx"><small>Lights it up</small>A short paid trial project, references checked both ways, and published pay bands.</div></div>
-    <div class="ec"><span class="n">5</span><div><b>Renting</b><span class="d">Landlord hides upkeep habits. Tenant hides their history. The darkest moment is the deposit.</span></div><div class="fx"><small>Lights it up</small>Time-stamped photo check-ins, and deposits held by a neutral third party.</div></div>
   </div>
+  <p class="final">Every fix either makes checking cheap or delays payment until the truth arrives.</p>
 </section>
 
 <style>
@@ -242,8 +247,8 @@ footer ul{margin:0;padding:0 18px 18px 36px;font-size:14px;color:var(--mute)}foo
     <li><b>Stars and galaxies.</b> Proxima Centauri 4.24 light-years, with Proxima b in its habitable zone: <a href="https://science.nasa.gov/universe/exoplanets/eso-discovers-earth-size-planet-in-habitable-zone-of-nearest-star">NASA</a>. Milky Way 100 to 400 billion stars and about 100,000 light-years across: <a href="https://science.nasa.gov/universe/exoplanets/our-milky-way-galaxy-how-big-is-space/">NASA</a>. Sun about 26,000 light-years from the centre, Andromeda 2.5 million light-years: NASA. The far edge at about 76,000 light-years is my arithmetic. Arecibo message to M13, 1974, about 25,000 light-years: <a href="https://science.nasa.gov/image-article/apod-1997-july-17-a-message-from-earth/">NASA</a>. Other star distances are rounded published values.</li>
     <li><b>Speeds.</b> Cheetah 64 mph (103 km/h), with measured peaks from about 93 to 104 km/h: <a href="https://www.nationalzoo.si.edu/animals/cheetah">Smithsonian's National Zoo</a>. F1 car 397.483 km/h, 2006: <a href="https://www.guinnessworldrecords.com/world-records/683880-land-speed-record-formula-one">Guinness</a>. X-15 7,274 km/h, 1967: <a href="https://www.guinnessworldrecords.com/world-records/78491-fastest-aircraft-rocket-powered">Guinness</a>. Apollo 10 crew 39,937.7 km/h, 1969: <a href="https://guinnessworldrecords.com/world-records/66125-fastest-speed-achieved-by-humans">Guinness</a>. Parker Solar Probe 692,000 km/h, 2024: <a href="https://www.guinnessworldrecords.com/world-records/66135-fastest-spacecraft-speed">Guinness</a>. Each is a recorded peak, except Voyager 1's steady cruising speed. Trips assume that speed the whole way, in a straight line, ignoring orbits and fuel. Speed bars use a log scale. Life expectancy 73.3 years (world, 2024): <a href="https://population.un.org/wpp/">UN World Population Prospects 2024</a>.</li>
     <li><b>Round trips</b> assume the other side answers the moment the question arrives. The animation runs 31,557,600 times faster than real life, the number of seconds in a year. Light speed is 299,792.458 km/s, exact by definition.</li>
-    <li><b>Silence.</b> At least one planet per star on average: <a href="https://www.jpl.nasa.gov/news/study-shows-our-galaxy-has-at-least-100-billion-planets/">NASA JPL</a>. "Nothing confirmed": the 1977 "Wow!" signal is still unexplained and was never seen again (<a href="https://www.seti.org/wow-signal">SETI Institute</a>). Hot tub comparison: <a href="https://arxiv.org/abs/1809.07252">Wright, Kanodia and Lubar, 2018</a>. A substantial chance we are alone: <a href="https://arxiv.org/abs/1806.02404">Sandberg, Drexler and Ord, 2018</a>. The ranking of answers is my judgment.</li>
-    <li><b>Game.</b> Scores are illustrative, chosen only to rank outcomes. With them, reaching out beats staying silent only if you are over 71% sure the other side is friendly. The argument assumes strikes are cheap, certain, untraceable and final, and that no one else is listening. If strikes were costly or could be traced, reaching out could win again.</li>
+    <li><b>Silence.</b> At least one planet per star on average: <a href="https://www.jpl.nasa.gov/news/study-shows-our-galaxy-has-at-least-100-billion-planets/">NASA JPL</a>. "Nothing confirmed": the 1977 "Wow!" signal is still unexplained and was never seen again (<a href="https://www.seti.org/wow-signal">SETI Institute</a>). We have barely looked: our search so far is like checking a large hot tub for fish in all of Earth's oceans (<a href="https://arxiv.org/abs/1809.07252">Wright, Kanodia and Lubar, 2018</a>). A substantial chance we are alone: <a href="https://arxiv.org/abs/1806.02404">Sandberg, Drexler and Ord, 2018</a>. The grouping of answers is my judgment.</li>
+    <li><b>Game.</b> Scores are illustrative, chosen only to rank outcomes. With them, reaching out beats staying silent only if you are over 71% sure the other side will reach out too, assuming no one strikes. The argument assumes strikes are cheap, certain, untraceable and final, and that no one else is listening. If strikes were costly or could be traced, reaching out could win again.</li>
     <li><b>Telescopes.</b> NASA's Webb telescope read a distant planet's air, WASP-39 b, in 2022: <a href="https://science.nasa.gov/missions/webb/nasas-webb-detects-carbon-dioxide-in-exoplanet-atmosphere/">NASA</a>. ESO's Extremely Large Telescope expects first science in December 2030 (<a href="https://www.eso.org/public/announcements/ann25001/">ESO</a>). NASA's Habitable Worlds Observatory is targeted for the 2040s, to image about 25 potentially habitable worlds (<a href="https://science.nasa.gov/astrophysics/programs/habitable-worlds-observatory/">NASA</a>).</li>
     <li><b>Small dark forests.</b> The examples and their ranking are my judgment.</li>
   </ul>
@@ -367,21 +372,20 @@ $('stars').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(
 $('lf').textContent=LIFE+' years';$('lp').textContent=sig(2*4.24,2)+' years';
 
 /* 5. game */
-const MV=['Stay silent','Reach out','Strike first'],MS=['silent','reaches out','strikes'];
-const PAY=[[[0,0,"Both stay quiet. No one is found."],[1,-5,"B reveals itself. A now knows where B is. B is exposed."],[0,0,"Both stay quiet. A hunter looks exactly like a hider."]],
- [[-5,1,"A reveals itself. B now knows where A is. A is exposed."],[3,3,"Both reveal themselves, and both meant it. Contact pays."],[-10,2,"A reveals itself. B strikes. A is destroyed."]],
- [[0,0,"Both stay quiet. A hunter looks exactly like a hider."],[2,-10,"B reveals itself. A strikes. B is destroyed."],[0,0,"Two hunters wait in silence. Nothing happens."]]];
-let ma=1,mb=2;
-$('ga').innerHTML=MV.map((m,i)=>`<button class="chip" data-a="${i}">${m}</button>`).join('');
-$('gb').innerHTML=MV.map((m,i)=>`<button class="chip" data-b="${i}">${m}</button>`).join('');
+const MV=['Stay silent','Reach out','Strike first'],TH=['If they stay silent','If they reach out','If they strike first'];
+const PAY=[[[0,0,"Both stay quiet. No one is found."],[1,-5,"They reveal themselves. You learn where they are. They are exposed."],[0,0,"Both stay quiet. A hunter looks exactly like a hider."]],
+ [[-5,1,"You reveal yourself. They learn where you are. You are exposed."],[3,3,"You both reveal yourselves, and both meant it. Contact pays."],[-10,2,"You reveal yourself. They strike. You are destroyed."]],
+ [[0,0,"Both stay quiet. A hunter looks exactly like a hider."],[2,-10,"They reveal themselves. You strike. They are destroyed."],[0,0,"Two hunters wait in silence. Nothing happens."]]];
+let ma=null;
+$('ga').innerHTML=MV.map((m,i)=>`<button class="chip" data-a="${i}" aria-pressed="false">${m}</button>`).join('');
 const sgn=v=>v>0?'+'+v:v<0?'−'+Math.abs(v):'0',cls=v=>v>0?'pos':v<0?'neg':'zero';
-function game(){const [x,y,t]=PAY[ma][mb];
-  $('sa').textContent=sgn(x);$('sa').className=cls(x);$('sbx').textContent=sgn(y);$('sbx').className=cls(y);$('gs').textContent=t;
-  $('gx').innerHTML=MV.map((m,i)=>`<tr><th class="r">A: ${m.toLowerCase()}</th>${[0,1,2].map(j=>{const [p,q]=PAY[i][j];return `<td><button data-c="${i}${j}" class="${i===ma&&j===mb?'on':''}" aria-label="A ${m.toLowerCase()}, B ${MS[j]}: A ${sgn(p)}, B ${sgn(q)}"><span class="${cls(p)}">${sgn(p)}</span>, <span class="${cls(q)}">${sgn(q)}</span></button></td>`}).join('')}</tr>`).join('');
-  document.querySelectorAll('#ga .chip').forEach((c,i)=>c.setAttribute('aria-pressed',i===ma));document.querySelectorAll('#gb .chip').forEach((c,i)=>c.setAttribute('aria-pressed',i===mb))}
+function game(){
+  document.querySelectorAll('#ga .chip').forEach((c,i)=>c.setAttribute('aria-pressed',i===ma));
+  $('rev').hidden=false;
+  $('oc').innerHTML=[0,1,2].map(j=>{const [x,y,t]=PAY[ma][j];return `<div><span class="hd">${TH[j]}</span><div class="s"><span><small>You</small><b class="${cls(x)}">${sgn(x)}</b></span><span><small>They</small><b class="${cls(y)}">${sgn(y)}</b></span></div><p>${t}</p></div>`}).join('');
+  $('gx').innerHTML=MV.map((m,i)=>`<tr class="${i===ma?'on':''}"><th class="r">You: ${m.toLowerCase()}</th>${[0,1,2].map(j=>{const [p,q]=PAY[i][j];return `<td><span class="cell"><span class="${cls(p)}">${sgn(p)}</span>, <span class="${cls(q)}">${sgn(q)}</span></span></td>`}).join('')}</tr>`).join('')}
 $('ga').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){ma=+b.dataset.a;game()}});
-$('gb').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(b){mb=+b.dataset.b;game()}});
-$('gx').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){ma=+b.dataset.c[0];mb=+b.dataset.c[1];game()}});game();
+$('showt').addEventListener('click',()=>{$('tbl').hidden=false;$('showt').hidden=true});
 }
 </script>
 </body>
