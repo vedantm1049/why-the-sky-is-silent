@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why the Sky Is Silent</title>
+<meta name="claude:search" content="A short interactive explainer on a night-sky background about why the sky is silent. Zoom from Earth to Andromeda at true scale, compare travel speeds, time a message to a star and back, then play the dark forest as a payoff game and see small dark forests in everyday life. A Fermi paradox and game theory teaching page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exact, few words. Each heading carries the argument.
+   IDEA: a star chart read top to bottom, one instrument per step of the argument.
+   PICTURE: a true-scale ruler from Earth outward under a real starfield.
+   COLOUR and TYPE: deep night ground, ice-blue support, rose accent, pale cyan for light. Space Grotesk titles, IBM Plex Sans text.
+   LAYOUT: one column, six short bands, sources folded at the end. */
+:root{color-scheme:dark;--bg:#050711;--panel:rgba(14,20,42,.78);--line:rgba(157,183,255,.2);--ink:#e9eefb;--mute:#9ba7c6;--ice:#9db7ff;--rose:#ff8fb1;--lt:#c9f3ff}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+h1,h2{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:500;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,6vw,54px)}h2{font-size:clamp(26px,3.8vw,36px)}
+.band{padding:clamp(26px,3.6vw,48px) max(5vw,16px);max-width:1180px;margin:0 auto}
+.sub{margin:.5em 0 0;color:var(--mute);max-width:66ch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(3px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(5,7,17,.6);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ice);color:#050711;border-color:var(--ice);font-weight:600}
+.chip:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.mute{color:var(--mute)}.sm{font-size:14px}a{color:var(--ice)}
+.big{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:500;letter-spacing:-.02em;font-size:clamp(34px,7vw,60px);line-height:1;white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:22px;margin-top:18px;align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<style>
+.hook{font-size:clamp(17px,2vw,19px);max-width:62ch;margin:.7em 0 0}
+.fact{margin:22px 0 0;padding-left:14px;border-left:2px solid var(--rose);font-family:"Space Grotesk",sans-serif;font-size:clamp(20px,2.6vw,26px);line-height:1.3;max-width:34em;text-wrap:balance}
+.fact b{color:var(--lt);font-weight:600}
+</style>
+<header class="band">
+  <h1>Why the sky is silent</h1>
+  <p class="hook">I read Liu Cixin's Three-Body books, and two things stayed with me: how big and slow space is, and why the sky might be silent on purpose. I still could not feel the scale, so I built this. <span class="mute">Spoiler warning: section 5 explains the central idea of The Dark Forest.</span></p>
+  <p class="fact">Our farthest spacecraft, Voyager 1, took <b>49 years</b> to get as far as light travels in <b>one day</b>.</p>
+</header>
+
+<style>
+#scale .fig{position:relative;height:clamp(280px,42vh,400px);overflow:hidden}#scale .fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line);border-radius:0 0 14px 14px;overflow:hidden}
+.read div{background:rgba(8,12,28,.92);padding:12px 14px}.read b{display:block;font-size:19px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zoom{display:flex;align-items:center;gap:12px;margin-top:14px}.zoom input{flex:1}
+input[type=range]{accent-color:var(--rose);height:44px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.ctl .sep{width:1px;height:28px;background:var(--line);margin:0 4px}
+.chip.go{background:var(--rose);color:#050711;border-color:var(--rose);font-weight:600}
+@media(max-width:600px){.ctl .sep{display:none}}
+</style>
+<section id="scale" class="band">
+  <h2>1. Space is bigger than it feels</h2>
+  <p class="sub">Zoom out from Earth at true scale.</p>
+  <div class="chips" id="steps" style="margin-top:16px"></div>
+  <div class="ctl" role="group" aria-label="Zoom controls">
+    <button class="chip go" id="play">▶ Zoom out</button>
+    <span class="mute sm">Speed</span><button class="chip" id="sd">÷10</button><button class="chip" id="su">×10</button>
+    <span class="sep" aria-hidden="true"></span><button class="chip" id="rs">↺ Reset</button>
+  </div>
+  <p class="sm mute" style="margin:8px 0 0">Widening by <b id="zv" style="color:var(--ink)"></b> every second<span id="zc"></span>.</p>
+  <div class="panel" style="margin-top:14px">
+    <div class="fig"><canvas id="scv" role="img" aria-label="True-scale ruler from Earth outward"></canvas></div>
+    <div class="read">
+      <div><span class="mute sm">Screen width</span><b id="rw"></b></div>
+      <div><span class="mute sm">Light crosses it in</span><b id="rl"></b></div>
+    </div>
+  </div>
+  <div class="zoom"><span class="mute sm">In</span><input id="zm" type="range" min="4.3" max="19.5" step="0.001" aria-label="Zoom level"><span class="mute sm">Out</span></div>
+</section>
+
+<style>
+.out{padding:22px}.out .big{color:var(--lt)}
+select{font:inherit;font-size:16px;min-height:44px;width:100%;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#0b1124;color:var(--ink)}
+label.l{display:block;font-size:14px;color:var(--mute);margin:16px 0 8px}
+.bars{margin-top:18px;display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 8.5em;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--ice);opacity:.55}
+.bar.on i{background:var(--rose);opacity:1}.bar.on{font-weight:600}.bar span:last-child{text-align:right;white-space:nowrap}
+@media(max-width:600px){.bar{grid-template-columns:7.5em minmax(0,1fr) 7.5em}}
+</style>
+<section id="speed" class="band">
+  <h2>2. We are very slow</h2>
+  <p class="sub">Pick a vehicle and a destination.</p>
+  <div class="two">
+    <div>
+      <label class="l" style="margin-top:0">Vehicle</label><div class="chips" id="veh"></div>
+      <label class="l" for="dst">Destination</label><select id="dst"></select>
+    </div>
+    <div class="panel out">
+      <span class="mute sm" id="sh"></span>
+      <div class="big" id="st"></div>
+      <p id="ss" style="margin:.5em 0 0"></p>
+      <div class="bars" id="sb"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.slist{display:grid;gap:6px}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;text-align:left;font:inherit;color:var(--ink);background:rgba(8,12,28,.7);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;min-height:44px}
+.srow b{font-weight:600}.srow .d{white-space:nowrap;color:var(--ice)}.srow small{grid-column:1/-1;color:var(--mute);font-size:13.5px;line-height:1.4}
+.srow[aria-pressed=true]{border-color:var(--rose);background:rgba(255,143,177,.12)}
+.track{position:relative;height:90px;margin:18px 0 4px}
+.track .ln{position:absolute;left:28px;right:28px;top:40px;height:2px;background:linear-gradient(90deg,var(--rose),var(--lt))}
+.track .e,.track .s{position:absolute;top:30px;width:22px;height:22px;border-radius:50%}
+.track .e{left:17px;background:#5fb3ff;box-shadow:0 0 12px #5fb3ff}.track .s{right:17px;background:#fff6d8;box-shadow:0 0 18px #fff1c1}
+.track .p{position:absolute;top:34px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--lt);box-shadow:0 0 14px var(--lt)}
+.track .t{position:absolute;top:62px;font-size:13px;color:var(--mute)}
+.tpanel{position:sticky;top:16px}
+@media(max-width:860px){.tpanel{position:static;order:-1}}
+</style>
+<section id="talk" class="band">
+  <h2>3. One hello takes years</h2>
+  <p class="sub">Pick a star and watch one question and one answer cross at light speed.</p>
+  <div class="two">
+    <div class="slist" id="stars" role="list"></div>
+    <div class="panel out tpanel">
+      <b id="thn" style="display:block;font-size:18px;font-weight:600"></b><span class="mute sm" id="th"></span>
+      <div class="big" id="tt" style="margin-top:10px"></div><span class="mute sm">Round trip at light speed</span>
+      <div class="track" aria-hidden="true"><div class="ln"></div><div class="e"></div><div class="s"></div><div class="p" id="tp"></div><span class="t" style="left:4px">Earth</span><span class="t" id="tsn" style="right:4px"></span></div>
+      <p class="sm mute" id="tyr" style="margin:0 0 10px"></p>
+      <p id="t1" style="margin:0"></p>
+      <p class="sm mute" style="margin:12px 0 0">Here, one second equals one year.</p>
+    </div>
+  </div>
+  <p style="margin:22px 0 0;max-width:70ch"><b>Distance works like a firewall.</b> Trust needs a quick back and forth: you say something, they answer, you check. A human lifetime is <b id="lf"></b>. One loop with even the nearest star takes <b id="lp"></b>, so beyond our neighbours the loop never closes and suspicion between civilizations never breaks.</p>
+</section>
+
+<style>
+.rank{display:grid;gap:8px;margin-top:18px}
+.rk{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.rk .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--ice);color:var(--ice);font-family:"Space Grotesk",sans-serif}
+.rk.df{border-color:var(--rose)}.rk.df .n{border-color:var(--rose);color:var(--rose)}
+.rk b{font-weight:600}.rk span.x{color:var(--mute);font-size:15px}
+</style>
+<section id="silence" class="band">
+  <h2>4. So why is the sky silent?</h2>
+  <p class="sub">The Milky Way has 100 to 400 billion stars and at least one planet per star, yet after more than 60 years of listening we have heard nothing confirmed.</p>
+  <p class="sm mute" style="margin:18px 0 0">Five answers, ranked by how well each explains total silence:</p>
+  <div class="rank">
+    <div class="rk"><span class="n">1</span><div><b>We are rare.</b> <span class="x">Life or intelligence may be so unlikely that we are alone.</span></div></div>
+    <div class="rk"><span class="n">2</span><div><b>Civilizations die young.</b> <span class="x">They fade or destroy themselves before they spread.</span></div></div>
+    <div class="rk df"><span class="n">3</span><div><b>They hide on purpose: the dark forest.</b> <span class="x">Silence that enforces itself. See below.</span></div></div>
+    <div class="rk"><span class="n">4</span><div><b>We have barely looked.</b> <span class="x">Our search so far is like checking a large hot tub for fish in all of Earth's oceans.</span></div></div>
+    <div class="rk"><span class="n">5</span><div><b>We cannot recognise them.</b> <span class="x">They may signal in ways we cannot detect.</span></div></div>
+  </div>
+</section>
+
+<style>
+.side{margin-bottom:14px}.side .l{display:block;font-size:14px;color:var(--mute);margin-bottom:8px}
+.side.b .chip[aria-pressed=true]{background:var(--rose);border-color:var(--rose)}
+.sc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0 12px}
+.sc div{border:1px solid var(--line);border-radius:12px;padding:10px 14px}.sc b{display:block;font-family:"Space Grotesk",sans-serif;font-weight:500;font-size:clamp(34px,6vw,50px);line-height:1.1}
+.pos{color:var(--lt)}.neg{color:var(--rose)}.zero{color:var(--ink)}
+.mx{width:100%;border-collapse:separate;border-spacing:4px;margin-top:6px;font-size:14px}
+.mx th{font-weight:500;color:var(--mute);padding:4px;text-align:center}.mx th.r{text-align:right}
+.mx td{padding:0}.mx button{width:100%;min-height:44px;font:inherit;font-size:14px;border-radius:8px;border:1px solid var(--line);background:rgba(8,12,28,.8);color:var(--ink);cursor:pointer;white-space:nowrap}
+.mx button.on{outline:2px solid var(--lt);outline-offset:1px}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.rules div{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel)}.rules b{display:block;margin-bottom:4px}
+.take{margin:16px 0 0;padding-left:1.1em;font-size:17px}.take li{margin:.35em 0}
+.ifs{margin:16px 0 0;padding:0;list-style:none;color:var(--mute);font-size:15px}.ifs li{margin:.35em 0}.ifs b{color:var(--ink);font-weight:600}
+@media(max-width:860px){.rules{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="game" class="band">
+  <h2>5. The dark forest: why hiding wins</h2>
+  <p class="sub">Two civilizations each suspect the other exists but not where it is, so pick a move for each.</p>
+  <div class="two">
+    <div>
+      <div class="side a"><span class="l">Civilization A</span><div class="chips" id="ga"></div></div>
+      <div class="side b"><span class="l">Civilization B</span><div class="chips" id="gb"></div></div>
+      <p class="sm mute">Reaching out reveals where you are. Striking first means staying silent and destroying anyone who reveals themselves.</p>
+    </div>
+    <div class="panel out" aria-live="polite">
+      <div class="sc"><div><span class="mute sm">A scores</span><b id="sa"></b></div><div><span class="mute sm">B scores</span><b id="sbx"></b></div></div>
+      <p id="gs" style="margin:0"></p>
+      <table class="mx"><thead><tr><th></th><th>B silent</th><th>B reaches out</th><th>B strikes</th></tr></thead><tbody id="gx"></tbody></table>
+      <p class="sm mute" style="margin:8px 0 0">−10 destroyed, −5 exposed, 0 nothing, +1 learn where they are, +2 remove a potential threat for good, +3 real friendship.</p>
+    </div>
+  </div>
+  <div class="rules">
+    <div><b>Chain of suspicion</b>You cannot know if they are friendly, they cannot know what you think of them, and years between messages mean no one can check.</div>
+    <div><b>Technological explosion</b>A weak neighbour can leap ahead before your message arrives: humans went from first flight (1903) to the Moon (1969) in 66 years.</div>
+  </div>
+  <ul class="take">
+    <li>Reaching out wins only if both sides do.</li>
+    <li>Striking first never does worse than hiding, and sometimes does better.</li>
+    <li>So everyone stays quiet, and a galaxy full of life looks empty.</li>
+  </ul>
+  <ul class="ifs">
+    <li><b>Faster talk</b> would break the firewall, but physics rules out faster-than-light messages as far as we know.</li>
+    <li><b>Cheap seeing</b> is already here, as telescopes read the air of some distant planets, but it shows that life exists, not what it intends.</li>
+  </ul>
+</section>
+
+<style>
+.ef{display:grid;gap:10px;margin-top:18px}
+.ec{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,1fr);gap:10px 16px;padding:13px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);align-items:start}
+.ec .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--rose);color:var(--rose);font-family:"Space Grotesk",sans-serif}
+.ec b{display:block;font-weight:600}.ec .d{display:block;color:var(--mute);font-size:14.5px;margin-top:2px}
+.ec .fx{font-size:14.5px;border-left:2px solid var(--lt);padding-left:12px}.ec .fx small{display:block;color:var(--lt);font-size:13px}
+@media(max-width:760px){.ec{grid-template-columns:36px minmax(0,1fr)}.ec .fx{grid-column:2}}
+</style>
+<section id="earth" class="band">
+  <h2>6. Small dark forests on Earth</h2>
+  <p class="sub">Where choices are rare, stakes are high, both sides hide something and feedback is slow, people stay quiet or strike first.</p>
+  <div class="ef">
+    <div class="ec"><span class="n">1</span><div><b>Insurance</b><span class="d">Buyer hides risk history. Insurer hides how it handles claims. Truth arrives years later.</span></div><div class="fx"><small>Lights it up</small>A public ledger of real claim outcomes, and plain answers on what will be paid, backed in writing.</div></div>
+    <div class="ec"><span class="n">2</span><div><b>Buying a small business</b><span class="d">Seller hides weak spots. Buyer hides the top price. Truth arrives one to three years after closing.</span></div><div class="fx"><small>Lights it up</small>Sales verified from bank and till data, and part of the price paid later only if results hold.</div></div>
+    <div class="ec"><span class="n">3</span><div><b>Buying a home</b><span class="d">Seller hides defects. Buyer hides the top price. Problems show months after moving in.</span></div><div class="fx"><small>Lights it up</small>An inspection shared before offers, public past sale prices, and part of the payment held back.</div></div>
+    <div class="ec"><span class="n">4</span><div><b>Hiring a senior person</b><span class="d">Candidate hides weaknesses. Company hides the real culture. Truth arrives six to twelve months in.</span></div><div class="fx"><small>Lights it up</small>A short paid trial project, references checked both ways, and published pay bands.</div></div>
+    <div class="ec"><span class="n">5</span><div><b>Renting</b><span class="d">Landlord hides upkeep habits. Tenant hides their history. The darkest moment is the deposit.</span></div><div class="fx"><small>Lights it up</small>Time-stamped photo check-ins, and deposits held by a neutral third party.</div></div>
+  </div>
+</section>
+
+<style>
+.end{text-align:center;padding-block:clamp(44px,8vw,100px)}
+.end p{font-family:"Space Grotesk",sans-serif;font-weight:500;font-size:clamp(34px,6.5vw,62px);line-height:1.05;margin:0;text-wrap:balance}
+.end span{display:block;margin-top:14px;color:var(--mute);font-size:17px}
+footer details{border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+footer summary{cursor:pointer;padding:14px 18px;min-height:44px;font-weight:600}
+footer ul{margin:0;padding:0 18px 18px 36px;font-size:14px;color:var(--mute)}footer li{margin:.35em 0}
+</style>
+<section class="band end"><p>Silence does not mean empty.</p><span>It may mean everyone is listening.</span></section>
+
+<footer class="band">
+  <details><summary>Figures, sources and caveats</summary>
+  <ul>
+    <li><b>Ruler.</b> Distances are true to scale. The zoom-out button widens the screen at a steady speed that never speeds up on its own. Filled discs are drawn at true size. A ring marks a body too small to see at that zoom. Earth radius 6,371 km, Moon 384,400 km away, Sun 149.6 million km away and 695,700 km radius, Neptune about 4.5 billion km from the Sun on average: <a href="https://nssdc.gsfc.nasa.gov/planetary/planetfact.html">NASA planetary fact sheets</a>.</li>
+    <li><b>Voyager 1</b> reached one light-day on 18 Nov 2026, moving at 38,000 mph (61,155 km/h): <a href="https://www.nasa.gov/news-release/nasas-voyager-1-makes-history-reaching-one-light-day-from-earth/">NASA</a>. One light-day is exactly 25,902,068,371 km. "Voyager 1 today" adds the distance since then at that speed. That is my arithmetic and ignores Earth's own orbit.</li>
+    <li><b>Stars and galaxies.</b> Proxima Centauri 4.24 light-years, with Proxima b in its habitable zone: <a href="https://science.nasa.gov/universe/exoplanets/eso-discovers-earth-size-planet-in-habitable-zone-of-nearest-star">NASA</a>. Milky Way 100 to 400 billion stars and about 100,000 light-years across: <a href="https://science.nasa.gov/universe/exoplanets/our-milky-way-galaxy-how-big-is-space/">NASA</a>. Sun about 26,000 light-years from the centre, Andromeda 2.5 million light-years: NASA. The far edge at about 76,000 light-years is my arithmetic. Arecibo message to M13, 1974, about 25,000 light-years: <a href="https://science.nasa.gov/image-article/apod-1997-july-17-a-message-from-earth/">NASA</a>. Other star distances are rounded published values.</li>
+    <li><b>Speeds.</b> Cheetah 64 mph (103 km/h), with measured peaks from about 93 to 104 km/h: <a href="https://www.nationalzoo.si.edu/animals/cheetah">Smithsonian's National Zoo</a>. F1 car 397.483 km/h, 2006: <a href="https://www.guinnessworldrecords.com/world-records/683880-land-speed-record-formula-one">Guinness</a>. X-15 7,274 km/h, 1967: <a href="https://www.guinnessworldrecords.com/world-records/78491-fastest-aircraft-rocket-powered">Guinness</a>. Apollo 10 crew 39,937.7 km/h, 1969: <a href="https://guinnessworldrecords.com/world-records/66125-fastest-speed-achieved-by-humans">Guinness</a>. Parker Solar Probe 692,000 km/h, 2024: <a href="https://www.guinnessworldrecords.com/world-records/66135-fastest-spacecraft-speed">Guinness</a>. Each is a recorded peak, except Voyager 1's steady cruising speed. Trips assume that speed the whole way, in a straight line, ignoring orbits and fuel. Speed bars use a log scale. Life expectancy 73.3 years (world, 2024): <a href="https://population.un.org/wpp/">UN World Population Prospects 2024</a>.</li>
+    <li><b>Round trips</b> assume the other side answers the moment the question arrives. The animation runs 31,557,600 times faster than real life, the number of seconds in a year. Light speed is 299,792.458 km/s, exact by definition.</li>
+    <li><b>Silence.</b> At least one planet per star on average: <a href="https://www.jpl.nasa.gov/news/study-shows-our-galaxy-has-at-least-100-billion-planets/">NASA JPL</a>. "Nothing confirmed": the 1977 "Wow!" signal is still unexplained and was never seen again (<a href="https://www.seti.org/wow-signal">SETI Institute</a>). Hot tub comparison: <a href="https://arxiv.org/abs/1809.07252">Wright, Kanodia and Lubar, 2018</a>. A substantial chance we are alone: <a href="https://arxiv.org/abs/1806.02404">Sandberg, Drexler and Ord, 2018</a>. The ranking of answers is my judgment.</li>
+    <li><b>Game.</b> Scores are illustrative, chosen only to rank outcomes. With them, reaching out beats staying silent only if you are over 71% sure the other side is friendly. The argument assumes strikes are cheap, certain, untraceable and final, and that no one else is listening. If strikes were costly or could be traced, reaching out could win again.</li>
+    <li><b>Telescopes.</b> NASA's Webb telescope read a distant planet's air, WASP-39 b, in 2022: <a href="https://science.nasa.gov/missions/webb/nasas-webb-detects-carbon-dioxide-in-exoplanet-atmosphere/">NASA</a>. ESO's Extremely Large Telescope expects first science in December 2030 (<a href="https://www.eso.org/public/announcements/ann25001/">ESO</a>). NASA's Habitable Worlds Observatory is targeted for the 2040s, to image about 25 potentially habitable worlds (<a href="https://science.nasa.gov/astrophysics/programs/habitable-worlds-observatory/">NASA</a>).</li>
+    <li><b>Small dark forests.</b> The examples and their ranking are my judgment.</li>
+  </ul>
+  </details>
+</footer>
+
+<script>
+{
+const C=299792.458,LY=9.4607e12,LD=C*86400,YR=365.25*86400,NOW=2026,LIFE=73.3;
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const loc=n=>Math.round(n).toLocaleString('en-US');
+const sig=(n,p=3)=>Number(n.toPrecision(p)).toLocaleString('en-US',{maximumFractionDigits:20});
+function words(n){if(n>=1e12)return sig(n/1e12)+' trillion';if(n>=1e9)return sig(n/1e9)+' billion';if(n>=1e6)return sig(n/1e6)+' million';return n>=100?loc(n):sig(n,3)}
+function km(k){if(k>=0.01*LY)return words(k/LY)+' light-years';return words(k)+' km'}
+function dur(s){
+  if(s<59.5)return (s<10?sig(s,2):loc(s))+' seconds';
+  if(s<3570){const t=Math.round(s),m=Math.floor(t/60),r=t%60;return m+' min'+(r?' '+r+' s':'')}
+  if(s<172800){const t=Math.round(s/60),h=Math.floor(t/60),m=t%60;return h+' h'+(m?' '+m+' min':'')}
+  if(s<2*YR)return loc(s/86400)+' days';
+  const y=s/YR;return (y<100?sig(y,3):words(y))+' years'}
+const ratio=r=>r<10?sig(r,2):words(r);
+
+/* starfield */
+const sky=$('sky');
+function stars(){const d=devicePixelRatio||1,W=innerWidth,H=innerHeight;sky.width=W*d;sky.height=H*d;const g=sky.getContext('2d');g.setTransform(d,0,0,d,0,0);
+  const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#050711');bg.addColorStop(.55,'#0a1030');bg.addColorStop(1,'#050711');g.fillStyle=bg;g.fillRect(0,0,W,H);
+  const band=g.createLinearGradient(0,H,W,0);band.addColorStop(.35,'rgba(120,140,220,0)');band.addColorStop(.5,'rgba(150,170,240,.10)');band.addColorStop(.65,'rgba(120,140,220,0)');g.fillStyle=band;g.fillRect(0,0,W,H);
+  let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;const n=Math.round(W*H/2200);
+  for(let i=0;i<n;i++){const x=rnd()*W,y=rnd()*H,r=rnd()**3*1.4+.25;g.globalAlpha=.25+rnd()*.75;g.fillStyle=rnd()<.12?'#ffd9e6':rnd()<.2?'#cfe0ff':'#fff';g.beginPath();g.arc(x,y,r,0,7);g.fill()}g.globalAlpha=1}
+stars();const skyRo=new ResizeObserver(stars);skyRo.observe(document.body);
+
+/* 1. scale */
+const VD=LD+Math.max(0,(Date.now()-Date.UTC(2026,10,18,10,16,7))/3.6e6)*61155;
+const OBJ=[
+ {n:'Earth',d:0,r:6371,c:'#5fb3ff'},{n:'Moon',d:384400,r:1737,c:'#d5dbe8'},{n:'Sun',d:1.496e8,r:695700,c:'#fff1c1'},
+ {n:'Neptune',d:4.5e9,r:24622,c:'#6f8dff'},{n:'Voyager 1 today',d:VD,c:'#ff8fb1'},
+ {n:'Proxima Centauri',d:4.24*LY,c:'#ffb8a0'},{n:'Sirius',d:8.6*LY,c:'#e6f0ff'},
+ {n:'Milky Way centre',d:26000*LY,c:'#fff3d6'},{n:'Milky Way far edge (about)',d:76000*LY,c:'#9db7ff'},{n:'Andromeda galaxy',d:2.5e6*LY,c:'#e9d8ff'}];
+const STEPS=[{n:'Earth',s:4e4},{n:'Moon',d:384400},{n:'Sun',d:1.496e8},{n:'Solar System',d:4.5e9},{n:'Voyager 1',d:VD},{n:'Nearest star',d:4.24*LY},{n:'Milky Way',s:76000*LY*1.12},{n:'Andromeda',d:2.5e6*LY}];
+STEPS.forEach(s=>s.s=s.s||s.d*1.15);
+$('steps').innerHTML=STEPS.map((s,i)=>`<button class="chip" data-i="${i}" aria-pressed="false">${s.n}</button>`).join('');
+const sc=$('scv'),zm=$('zm');let lg=Math.log10(4e4),raf=0;
+function drawScale(){
+  const b=sc.getBoundingClientRect(),d=devicePixelRatio||1,W=b.width,H=b.height;if(!W)return;
+  sc.width=W*d;sc.height=H*d;const g=sc.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
+  const span=10**lg,L=Math.min(70,W*.1),R=W-24,px=(R-L)/span,y=H*.55,X=k=>L+k*px,narrow=W<520;
+  if(span>3e15){const a=X(-24000*LY),c=X(26000*LY),e=X(76000*LY),hh=Math.min(90,Math.max(8,(e-a)*.03));
+    const gr=g.createLinearGradient(a,0,e,0);gr.addColorStop(0,'rgba(157,183,255,0)');gr.addColorStop(Math.min(.99,Math.max(.01,(c-a)/(e-a))),'rgba(220,228,255,.38)');gr.addColorStop(1,'rgba(157,183,255,0)');
+    g.fillStyle=gr;g.beginPath();g.ellipse(c,y,Math.max(1,(e-a)/2),hh/2,0,0,7);g.fill()}
+  g.strokeStyle='rgba(157,183,255,.35)';g.lineWidth=1;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();
+  const vis=OBJ.filter(o=>o.d<=span*1.0005),cl=[];
+  for(const o of vis){const x=X(o.d),rp=(o.r||0)*px;
+    if(rp>1.6){const gl=g.createRadialGradient(x,y,rp*.2,x,y,rp*1.25);gl.addColorStop(0,o.c);gl.addColorStop(.8,o.c);gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.beginPath();g.arc(x,y,rp*1.25,0,7);g.fill()}
+    else{g.fillStyle=o.c;g.beginPath();g.arc(x,y,Math.max(rp,.9),0,7);g.fill();g.strokeStyle=o.c;g.globalAlpha=.55;g.lineWidth=1;g.setLineDash([2,2]);g.beginPath();g.arc(x,y,4.5,0,7);g.stroke();g.setLineDash([]);g.globalAlpha=1}
+    const last=cl[cl.length-1];if(last&&x-last.x<14){last.n.push(o.n);last.r=Math.max(last.r,rp)}else cl.push({x,n:[o.n],r:rp})}
+  g.font=(narrow?'12px':'14px')+' "IBM Plex Sans",sans-serif';g.textBaseline='middle';
+  cl.forEach((c,i)=>{const up=i%2===0,off=Math.max(c.r,6)+(narrow?16:20),ty=up?y-off:y+off;if(ty<10||ty>H-10)return;
+    const t=c.n.join(' + '),tw=g.measureText(t).width,tx=Math.min(Math.max(c.x-tw/2,6),W-tw-6);
+    g.strokeStyle='rgba(201,243,255,.4)';g.beginPath();g.moveTo(c.x,y+(up?-Math.max(c.r,4)-3:Math.max(c.r,4)+3));g.lineTo(c.x,ty+(up?8:-8));g.stroke();
+    g.fillStyle='#e9eefb';g.fillText(t,tx,ty)});
+  const nx=OBJ.find(o=>o.d>span*1.0005);g.textAlign='right';g.fillStyle='#ff8fb1';
+  if(nx)g.fillText(`${nx.n}: ${ratio(nx.d/span)} screen-widths further →`,W-12,18);g.textAlign='left';
+  g.fillStyle='#9ba7c6';g.fillText('You are here',8,H-16);
+  const big=vis.filter(o=>o.r).sort((a,b)=>b.r-a.r),sz=big.slice(0,3).map(o=>{const w=2*o.r*px;return `${o.n} ${w>=10?loc(w):sig(w,2)} px`});
+  if(sz.length>1&&2*big[0].r*px>=1){g.textAlign='right';g.fillText((narrow?'':'True widths here: ')+sz.join(', '),W-12,H-16);g.textAlign='left'}
+  $('rw').textContent=km(span);$('rl').textContent=dur(span/C);
+  let best=0;STEPS.forEach((s,i)=>{if(Math.abs(Math.log10(s.s)-lg)<Math.abs(Math.log10(STEPS[best].s)-lg))best=i});
+  document.querySelectorAll('#steps .chip').forEach((c,i)=>c.setAttribute('aria-pressed',i===best&&Math.abs(Math.log10(STEPS[best].s)-lg)<.02))}
+function go(i){stop();const a=lg,b=Math.log10(STEPS[i].s),t0=performance.now(),D=reduce?1:Math.min(1600,500+Math.abs(b-a)*120);
+  const f=t=>{const k=Math.min(1,(t-t0)/D),e=k<.5?2*k*k:1-(-2*k+2)**2/2;lg=a+(b-a)*e;zm.value=lg;drawScale();if(k<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+$('steps').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)go(+b.dataset.i)});
+zm.value=lg;zm.addEventListener('input',()=>{stop();lg=+zm.value;drawScale()});
+const MAX=+zm.max,pb=$('play');let zs=1e4,playing=false,last=0;
+function stop(){cancelAnimationFrame(raf);playing=false;pb.textContent='▶ Zoom out'}
+function zread(){$('zv').textContent=km(zs);$('zc').textContent=zs<C?` (${sig(zs/C*100,2)}% of light speed)`:` (${ratio(zs/C)} times light speed)`}
+function tick(t){const dt=Math.min(.1,(t-last)/1000);last=t;lg=Math.min(MAX,Math.log10(10**lg+zs*dt));zm.value=lg;drawScale();if(lg>=MAX)stop();else raf=requestAnimationFrame(tick)}
+pb.addEventListener('click',()=>{if(playing)return stop();cancelAnimationFrame(raf);if(lg>=MAX-.01)lg=Math.log10(STEPS[0].s);playing=true;pb.textContent='❚❚ Pause';last=performance.now();raf=requestAnimationFrame(tick)});
+$('su').addEventListener('click',()=>{zs=Math.min(1e19,zs*10);zread()});$('sd').addEventListener('click',()=>{zs=Math.max(1,zs/10);zread()});
+$('rs').addEventListener('click',()=>{stop();zs=1e4;zread();go(0)});zread();
+const scRo=new ResizeObserver(drawScale);scRo.observe(sc);
+
+/* 2. speed */
+const VEH=[{n:'Cheetah, top speed',k:103},{n:'Fastest F1 car',k:397.483},{n:'X-15 rocket plane',k:7274},{n:'Apollo 10, fastest humans',k:39937.7},{n:'Voyager 1',k:61155},{n:'Parker Solar Probe',k:692000},{n:'1% of light',k:C*36}];
+const DST=[{n:'The Moon',d:384400},{n:'The Sun',d:1.496e8},{n:'Neptune (about)',d:4.5e9},{n:'Voyager 1 today (about)',d:VD},{n:'Proxima Centauri, nearest star',d:4.24*LY},{n:'Sirius',d:8.6*LY},{n:'Centre of the Milky Way',d:26000*LY}];
+let vi=4;
+$('veh').innerHTML=VEH.map((v,i)=>`<button class="chip" data-i="${i}" aria-pressed="${i===vi}">${v.n}</button>`).join('');
+$('dst').innerHTML=DST.map((d,i)=>`<option value="${i}"${i===4?' selected':''}>${d.n}</option>`).join('');
+function speed(){const D=DST[$('dst').value],v=VEH[vi],s=D.d/v.k*3600;
+  $('sh').textContent=`${v.n} at ${loc(v.k)} km/h to ${D.n} (${km(D.d)})`;$('st').textContent=dur(s);
+  const y=s/YR;$('ss').textContent=y>=1?`About ${ratio(y/LIFE)} human lifetimes.`:`Light would take ${dur(D.d/C)}.`;
+  const ts=VEH.map(x=>D.d/x.k*3600),lo=Math.log10(Math.min(...ts))-0.4,hi=Math.log10(Math.max(...ts));
+  $('sb').innerHTML=VEH.map((x,i)=>`<div class="bar${i===vi?' on':''}"><span>${x.n}</span><i style="width:${Math.max(2,(Math.log10(ts[i])-lo)/(hi-lo)*100)}%"></i><span>${dur(ts[i])}</span></div>`).join('');
+  document.querySelectorAll('#veh .chip').forEach((c,i)=>c.setAttribute('aria-pressed',i===vi))}
+$('veh').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){vi=+b.dataset.i;speed()}});$('dst').addEventListener('change',speed);speed();
+
+/* 3. talk */
+const ST=[
+ {n:'Proxima Centauri',l:4.24,h:"Nearest star. Has a planet in the habitable zone."},
+ {n:'TRAPPIST-1',l:40.7,h:"Seven Earth-size planets, several in the habitable zone."},
+ {n:'M13 star cluster',l:25000,sent:1974,h:"Where we aimed our first message to aliens, in 1974."},
+ {n:'Centre of the Milky Way',l:26000,h:"Heart of our galaxy, home to a giant black hole."},
+ {n:'Andromeda galaxy',l:2.5e6,h:"Nearest large galaxy. The farthest thing you can see unaided."}];
+let si=0,t0=performance.now();
+const lyt=l=>l<100?l+' ly':words(l)+' ly';
+$('stars').innerHTML=ST.map((s,i)=>`<button class="srow" role="listitem" data-i="${i}" aria-pressed="${i===si}"><b>${s.n}</b><span class="d">${lyt(s.l)}</span><small>${s.h}</small></button>`).join('');
+const yr=y=>{y=Math.round(y);return y>9999?loc(y):String(y)};
+function talk(){const s=ST[si],rt=2*s.l;
+  $('thn').textContent=s.n;$('th').textContent=`${words(s.l)} light-years away`;$('tt').textContent=(rt<100?sig(rt,3):words(rt))+' years';$('tsn').textContent=s.n;
+  $('t1').textContent=s.sent?`We sent a message in ${s.sent}. The earliest answer would arrive around the year ${yr(s.sent+rt)}.`:`Ask in ${NOW}. The earliest answer arrives ${rt>1e5?'in about '+words(rt)+' years':'in '+yr(NOW+rt)}.`;
+  document.querySelectorAll('#stars .srow').forEach((c,i)=>c.setAttribute('aria-pressed',i===si));t0=performance.now()}
+function clock(sec){if(sec<60)return sec.toFixed(1)+' s';sec=Math.floor(sec);const d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60),s=sec%60;return (d?d+' d ':'')+(d||h?h+' h ':'')+(d||h||m?m+' min ':'')+s+' s'}
+function pulse(t){const s=ST[si],e=(t-t0)/1000,rt=2*s.l,el=$('tp');
+  if(e>=rt+2){t0=t;return nxt()}
+  const done=e>=rt,y=Math.min(e,rt),out=y<s.l,p=done?0:out?y/s.l:2-y/s.l;
+  el.style.left=`calc(28px + (100% - 56px) * ${p})`;el.style.background=out?'var(--lt)':'var(--rose)';
+  $('tyr').textContent=`${done?'Answer received.':out?'Question in flight.':'Answer in flight.'} ${y<100?y.toFixed(1):loc(y)} years passed.`;
+  nxt()}
+function nxt(){reduce?setTimeout(()=>pulse(performance.now()),1000):requestAnimationFrame(pulse)}
+$('stars').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){si=+b.dataset.i;talk();if(innerWidth<860)$('talk').querySelector('.tpanel').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}});talk();nxt();
+$('lf').textContent=LIFE+' years';$('lp').textContent=sig(2*4.24,2)+' years';
+
+/* 5. game */
+const MV=['Stay silent','Reach out','Strike first'],MS=['silent','reaches out','strikes'];
+const PAY=[[[0,0,"Both stay quiet. No one is found."],[1,-5,"B reveals itself. A now knows where B is. B is exposed."],[0,0,"Both stay quiet. A hunter looks exactly like a hider."]],
+ [[-5,1,"A reveals itself. B now knows where A is. A is exposed."],[3,3,"Both reveal themselves, and both meant it. Contact pays."],[-10,2,"A reveals itself. B strikes. A is destroyed."]],
+ [[0,0,"Both stay quiet. A hunter looks exactly like a hider."],[2,-10,"B reveals itself. A strikes. B is destroyed."],[0,0,"Two hunters wait in silence. Nothing happens."]]];
+let ma=1,mb=2;
+$('ga').innerHTML=MV.map((m,i)=>`<button class="chip" data-a="${i}">${m}</button>`).join('');
+$('gb').innerHTML=MV.map((m,i)=>`<button class="chip" data-b="${i}">${m}</button>`).join('');
+const sgn=v=>v>0?'+'+v:v<0?'−'+Math.abs(v):'0',cls=v=>v>0?'pos':v<0?'neg':'zero';
+function game(){const [x,y,t]=PAY[ma][mb];
+  $('sa').textContent=sgn(x);$('sa').className=cls(x);$('sbx').textContent=sgn(y);$('sbx').className=cls(y);$('gs').textContent=t;
+  $('gx').innerHTML=MV.map((m,i)=>`<tr><th class="r">A: ${m.toLowerCase()}</th>${[0,1,2].map(j=>{const [p,q]=PAY[i][j];return `<td><button data-c="${i}${j}" class="${i===ma&&j===mb?'on':''}" aria-label="A ${m.toLowerCase()}, B ${MS[j]}: A ${sgn(p)}, B ${sgn(q)}"><span class="${cls(p)}">${sgn(p)}</span>, <span class="${cls(q)}">${sgn(q)}</span></button></td>`}).join('')}</tr>`).join('');
+  document.querySelectorAll('#ga .chip').forEach((c,i)=>c.setAttribute('aria-pressed',i===ma));document.querySelectorAll('#gb .chip').forEach((c,i)=>c.setAttribute('aria-pressed',i===mb))}
+$('ga').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){ma=+b.dataset.a;game()}});
+$('gb').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(b){mb=+b.dataset.b;game()}});
+$('gx').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){ma=+b.dataset.c[0];mb=+b.dataset.c[1];game()}});game();
+}
+</script>
+</body>
+</html>
